@@ -3,13 +3,19 @@
 
 Name:           fuse-sshfs
 Version:        2.8
-Release:        5%{?dist}
+Release:        7%{?dist}
 Summary:        FUSE-Filesystem to access remote filesystems via SSH
 Group:          System Environment/Base
 License:        GPLv2
 URL:            https://github.com/libfuse/sshfs
 Source0:        https://github.com/libfuse/sshfs/releases/download/sshfs_%{version}/sshfs-%{version}.tar.gz
 Source1:        https://github.com/libfuse/sshfs/releases/download/sshfs_%{version}/sshfs-%{version}.tar.gz.asc
+
+# Fix premature free() in sftp_readdir_async()
+# https://bugzilla.redhat.com/show_bug.cgi?id=2000223
+# https://github.com/libfuse/sshfs/commit/cc5d6bbbc5b7e78296f5245988b9ba947076a1b8.patch
+Patch1:         sshfs-fix-premature-free.patch
+
 Provides:       sshfs = %{version}-%{release}
 Requires:       fuse >= 2.2
 Requires:	openssh-clients
@@ -26,7 +32,7 @@ mounting the filesystem is as easy as logging into the server with ssh.
 
 
 %prep
-%setup -q -n sshfs-%{version}
+%autosetup -p1 -n sshfs-%{version}
 
 
 %build
@@ -46,6 +52,13 @@ make install DESTDIR=%{buildroot}
 
 
 %changelog
+* Tue Sep 07 2021 Richard W.M. Jones <rjones@redhat.com> - 2.8-7
+- Fix premature free() in sftp_readdir_async()
+  resolves: rhbz#2000223
+
+* Thu Mar 21 2019 Richard W.M. Jones <rjones@redhat.com> - 2.8-6
+- Add gating tests resolves: rhbz#1682788
+
 * Wed Feb 07 2018 Fedora Release Engineering <releng@fedoraproject.org> - 2.8-5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
 
